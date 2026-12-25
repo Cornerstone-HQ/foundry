@@ -8,7 +8,7 @@ Browser storage is shared by everything served from the same host. A host that s
 
 ## Data from the previous address
 
-Storage does not follow a change of address. Anything entered at the earlier `github.io` address stays in that browser under the old host and no page is served there now. Backups exported before the move import normally: **Backup & data → Import → Merge into workspace**.
+Storage does not follow a change of address. Anything entered at the earlier `github.io` address stays in that browser under the old host. A temporary read-only page there (repository `mackenziefields/foundry`) lets that browser download it; delete that repository once the data is retrieved. Backups exported before the move import normally: **Backup & data → Import → Merge into workspace**.
 
 ## Moving to your own domain later
 
