@@ -4,6 +4,8 @@ A local-first business operating system for founders: one headquarters over seve
 
 **Data stays in your browser.** There are no accounts, no server and no synchronization. Do not use this version for confidential customer records, sensitive financial documents or passwords.
 
+Live app: https://cornerstone-hq.github.io/foundry/
+
 ## What works today
 
 - Portfolio headquarters: ventures, priorities, deadlines, task inbox, financial summary, recent activity
@@ -33,7 +35,7 @@ npm run dev
 - [Roadmap](docs/ROADMAP.md)
 - [Setup](docs/SETUP.md)
 - [Deployment](docs/DEPLOYMENT.md)
-- [Plan for a separate address](docs/DOMAIN.md)
+- [Address and data isolation](docs/DOMAIN.md)
 
 ## Privacy rule for contributors
 

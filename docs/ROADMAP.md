@@ -8,7 +8,7 @@
 
 ## Next
 
-1. Separate address for an isolated browser origin ([plan](DOMAIN.md); backup reminders are done).
+1. Encryption of locally stored data, and optionally an own domain ([address](DOMAIN.md)).
 2. Recurring tasks and workflows with checklists (Operations).
 3. Legal & Compliance records with renewal dates feeding the calendar.
 4. Sales: contacts, leads and pipeline (only after storage is protected).
