@@ -14,7 +14,7 @@ A local-first business operating system for founders: one headquarters over seve
 - Strategy profile, goals, KPIs and decision history
 - Product roadmap and records, competitor profiles and comparison, idea incubator with conversion to a venture
 - Manual revenue and expense entries, and an exit-readiness checklist
-- JSON backup export and import
+- JSON backup export and import, with a reminder when changes have not been backed up
 
 Marketing, Sales, Operations, Legal and People have tasks and documents now; their dedicated records are planned.
 
@@ -33,6 +33,7 @@ npm run dev
 - [Roadmap](docs/ROADMAP.md)
 - [Setup](docs/SETUP.md)
 - [Deployment](docs/DEPLOYMENT.md)
+- [Plan for a separate address](docs/DOMAIN.md)
 
 ## Privacy rule for contributors
 

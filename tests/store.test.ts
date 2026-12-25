@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { financeSummary } from '../src/components/format'
 import { search } from '../src/components/search'
 import { createBackup, parseBackup } from '../src/data/backup'
+import { backupDue } from '../src/data/reminder'
 import { emptySnapshot } from '../src/data/schema'
 import { indexedDbAdapter } from '../src/data/storage'
 import { createStore } from '../src/data/store'
@@ -98,6 +99,22 @@ describe('backup', () => {
       data: { ventures: [{ id: 'v', name: 'X', stage: 'bogus', logo: 'javascript:alert(1)', departments: 'all', accent: 'red' }] },
     }))
     expect(parsed.ventures[0]).toMatchObject({ stage: 'idea', logo: '', departments: [], accent: '#263C36' })
+  })
+})
+
+describe('backup reminder', () => {
+  const now = new Date('2030-01-20T12:00:00Z')
+  const prefs = { lastExport: '2030-01-01T00:00:00.000Z', snoozedUntil: '', everyDays: 7 }
+  const changed = '2030-01-02T00:00:00.000Z'
+
+  it('is due only for unsaved changes after the interval', () => {
+    expect(backupDue(prefs, changed, now)).toBe(true)
+    expect(backupDue({ ...prefs, everyDays: 30 }, changed, now)).toBe(false)
+    expect(backupDue({ ...prefs, everyDays: 0 }, changed, now)).toBe(false)
+    expect(backupDue(prefs, '2029-12-01T00:00:00.000Z', now)).toBe(false)
+    expect(backupDue({ ...prefs, lastExport: '' }, changed, now)).toBe(true)
+    expect(backupDue({ ...prefs, lastExport: '' }, '', now)).toBe(false)
+    expect(backupDue({ ...prefs, snoozedUntil: '2030-01-21T00:00:00.000Z' }, changed, now)).toBe(false)
   })
 })
 

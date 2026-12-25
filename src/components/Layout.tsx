@@ -5,6 +5,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { DEPARTMENTS } from '../data/blueprints'
+import { BackupReminder } from './BackupReminder'
 import { useAppState, useData, useEditor, type EditorRequest } from './context'
 import { activeVentures } from './format'
 import { SearchDialog } from './SearchDialog'
@@ -167,6 +168,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </details>
         </div>
         {error && <p role="alert" className="border-b border-red-800/30 bg-red-50 px-4 py-2 text-red-800 sm:px-8">{error}</p>}
+        {pathname !== '/settings' && <BackupReminder />}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">{children}</main>
         <footer className="border-t border-mist px-4 py-3 text-xs text-muted sm:px-8">
           Data is stored only in this browser on this device. Do not keep confidential customer records, sensitive financial documents or passwords here.{' '}

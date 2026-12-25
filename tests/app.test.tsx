@@ -19,6 +19,7 @@ const main = () => within(screen.getByRole('main'))
 const nav = (name: string) => within(screen.getByRole('navigation', { name: /sections$/ })).getByRole('link', { name })
 
 it('covers the main workflows and keeps the data after a restart', async () => {
+  localStorage.clear()
   const user = userEvent.setup()
   const store = createStore(indexedDbAdapter('app'))
   await store.reload()
@@ -30,6 +31,14 @@ it('covers the main workflows and keeps the data after a restart', async () => {
   await user.selectOptions(dialog().getByLabelText('Blueprint'), 'software')
   await user.click(dialog().getByRole('button', { name: 'Create venture' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Northwind' })).toBeTruthy()
+
+  // Backup reminder: shows after a change, clears on export
+  URL.createObjectURL = () => 'blob:test'
+  URL.revokeObjectURL = () => {}
+  HTMLAnchorElement.prototype.click = () => {}
+  const reminder = screen.getByRole('region', { name: 'Backup reminder' })
+  await user.click(within(reminder).getByRole('button', { name: 'Export backup' }))
+  expect(screen.queryByRole('region', { name: 'Backup reminder' })).toBeNull()
 
   // Stage and task
   await user.selectOptions(screen.getByLabelText('Lifecycle stage'), 'beta')

@@ -1,13 +1,15 @@
 import { useState, type ChangeEvent } from 'react'
-import { createBackup, download, parseBackup } from '../data/backup'
+import { parseBackup } from '../data/backup'
+import { INTERVALS, setPrefs } from '../data/reminder'
 import type { Snapshot } from '../data/types'
 import { useData, useStore } from '../components/context'
-import { today } from '../components/format'
-import { Button, ConfirmButton, PageHeader, Section } from '../components/ui'
+import { exportBackup, useBackupPrefs } from '../components/BackupReminder'
+import { Button, ConfirmButton, PageHeader, Section, Select } from '../components/ui'
 
 export function Settings() {
   const data = useData()
   const store = useStore()
+  const prefs = useBackupPrefs()
   const [pending, setPending] = useState<{ name: string; data: Snapshot }>()
   const [message, setMessage] = useState('')
   const [failed, setFailed] = useState(false)
@@ -46,7 +48,15 @@ export function Settings() {
       </Section>
       <Section title="Export">
         <p className="mb-3 max-w-2xl text-muted">Download the whole workspace as a JSON file. Keep it somewhere private, since it contains everything you have entered.</p>
-        <Button variant="primary" onClick={() => download(`foundry-backup-${today()}.json`, createBackup(data))}>Export backup</Button>
+        <Button variant="primary" onClick={() => exportBackup(data)}>Export backup</Button>
+        <p className="mt-3 text-muted">
+          {prefs.lastExport ? `Last exported from this browser: ${new Date(prefs.lastExport).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.` : 'Not yet exported from this browser.'}{' '}
+          Check that the file reached your downloads; Foundry cannot confirm it was saved.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span>Remind me to back up</span>
+          <Select label="Backup reminder frequency" value={String(prefs.everyDays)} options={INTERVALS} onChange={(v) => setPrefs({ everyDays: Number(v), snoozedUntil: '' })} />
+        </div>
       </Section>
       <Section title="Import">
         <label className="block">
