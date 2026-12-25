@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.env*
+# Personal workspace data must never be committed.
+private/
+foundry-backup*.json
+.claude/
