@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ivory: #f7f6f2;
+  --color-ink: #202624;
+  --color-forest: #263c36;
+  --color-brass: #b29b72;
+  --color-mist: #e7e8e4;
+  --color-muted: #5f6762;
+  --color-paper: #fdfdfb;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+}
+
+@layer base {
+  body { @apply bg-ivory text-ink font-sans text-sm antialiased; }
+  h1, h2, h3 { @apply font-serif font-normal; }
+  :focus-visible { outline: 2px solid var(--color-brass); outline-offset: 2px; }
+  button:not(:disabled), select, summary, [type='checkbox'], [type='file'] { cursor: pointer; }
+}
+
+@layer components {
+  .input { @apply w-full rounded-sm border border-mist bg-white px-3 py-2 text-sm text-ink; }
+  .input:focus { @apply border-forest; }
+  .eyebrow { @apply text-[11px] font-medium uppercase tracking-[0.14em] text-muted; }
+  .card { @apply rounded-sm border border-mist bg-paper; }
+  .rows { @apply divide-y divide-mist border-y border-mist; }
+}
+
+dialog { margin: auto; }
+dialog::backdrop { background: rgb(32 38 36 / 0.4); }
