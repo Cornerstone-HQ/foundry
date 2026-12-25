@@ -1,3 +1,4 @@
+import { isEnabled } from '../apps/registry'
 import type { Snapshot, Venture } from '../data/types'
 
 export const labelOf = (list: readonly (readonly [string, string])[], key: string) => list.find(([k]) => k === key)?.[1] ?? key
@@ -35,7 +36,7 @@ export function financeSummary(entries: Snapshot['finance']) {
   return { ...sum, net: sum.revenue - sum.expense }
 }
 
-export interface Deadline { id: string; collection: 'tasks' | 'projects' | 'milestones' | 'goals'; day: string; title: string; ventureId: string }
+export interface Deadline { id: string; collection: 'tasks' | 'projects' | 'milestones' | 'goals' | 'licenses' | 'permissions' | 'clearances' | 'payments'; day: string; title: string; ventureId: string }
 
 export function deadlines(data: Snapshot, ventureId?: string): Deadline[] {
   const live = isLive(data)
@@ -45,7 +46,17 @@ export function deadlines(data: Snapshot, ventureId?: string): Deadline[] {
     list
       .filter((r) => r.dueDate && open(r) && live(r) && (ventureId === undefined || r.ventureId === ventureId))
       .map((r) => ({ id: r.id, collection, day: r.dueDate, title: title(r), ventureId: r.ventureId }))
+  // Dates held on application records, shown only while that application is enabled.
+  const app = <T extends { id: string; ventureId: string }>(appId: string, list: T[], collection: Deadline['collection'], day: (r: T) => string, title: (r: T) => string) =>
+    list
+      .filter((r) => day(r) && live(r) && (ventureId === undefined || r.ventureId === ventureId) && isEnabled(data, r.ventureId, appId))
+      .map((r) => ({ id: r.id, collection, day: day(r), title: title(r), ventureId: r.ventureId }))
   return [
+    ...app('clearance', data.licenses, 'licenses', (l) => l.expires, (l) => `License expires: ${l.title}`),
+    ...app('clearance', data.licenses, 'licenses', (l) => l.renewal, (l) => `License renewal: ${l.title}`),
+    ...app('clearance', data.permissions, 'permissions', (p) => p.expires, (p) => `Permission expires: ${p.title}`),
+    ...app('clearance', data.clearances, 'clearances', (c) => c.reviewBy, (c) => `Clearance review: ${c.name}`),
+    ...app('commission', data.payments.filter((p) => !p.receivedDate), 'payments', (p) => p.dueDate, (p) => `Payment due: ${p.description}`),
     ...pick(data.tasks, 'tasks', (t) => t.status !== 'done', (t) => t.title),
     ...pick(data.projects, 'projects', (p) => p.status !== 'complete', (p) => p.name),
     ...pick(data.milestones, 'milestones', (m) => !m.done, (m) => m.name),

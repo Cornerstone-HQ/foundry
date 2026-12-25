@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { PROJECT_STATUSES } from '../data/types'
 import { useData, useEditor, useStore } from './context'
 import { formatDay, isLive, labelOf, ventureName } from './format'
@@ -50,12 +51,12 @@ export function Projects({ ventureId }: { ventureId?: string }) {
               const done = tasks.filter((t) => t.status === 'done').length
               return (
                 <li key={p.id} className="card p-4">
-                  <button type="button" className="block w-full text-left" onClick={() => openEditor({ collection: 'projects', id: p.id })}>
+                  <Link className="block w-full text-left" to={p.ventureId ? `/v/${p.ventureId}/projects/${p.id}` : '#'} onClick={p.ventureId ? undefined : (e) => { e.preventDefault(); openEditor({ collection: 'projects', id: p.id }) }}>
                     <span className="eyebrow">{labelOf(PROJECT_STATUSES, p.status)}{ventureId === undefined && ` · ${ventureName(data, p.ventureId)}`}</span>
                     <span className="mt-1 block font-serif text-lg break-words">{p.name}</span>
                     {p.description && <span className="mt-1 line-clamp-2 block text-muted">{p.description}</span>}
                     <span className="mt-2 block text-xs text-muted">{tasks.length ? `${done} of ${tasks.length} tasks done` : 'No tasks linked'}{p.dueDate && ` · Due ${formatDay(p.dueDate)}`}</span>
-                  </button>
+                  </Link>
                   <Button variant="quiet" className="mt-2 -ml-3" onClick={() => openEditor({ collection: 'tasks', defaults: { ventureId: p.ventureId, projectId: p.id } })}><Plus size={13} /> Add task</Button>
                 </li>
               )

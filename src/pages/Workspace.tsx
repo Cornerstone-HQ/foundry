@@ -4,10 +4,11 @@ import { DEPARTMENTS } from '../data/blueprints'
 import { isWebUrl } from '../data/schema'
 import { STAGES, type Venture } from '../data/types'
 import { useData, useEditor, useStore } from '../components/context'
+import { Records } from '../components/Records'
 import { CalendarMonth } from '../components/CalendarMonth'
 import { DocList, Documents } from '../components/Documents'
 import { Finance } from '../components/Finance'
-import { labelOf } from '../components/format'
+import { formatDay, labelOf } from '../components/format'
 import { GoalLine } from '../components/Goals'
 import { ActivityList, DeadlineList } from '../components/lists'
 import { Projects } from '../components/Projects'
@@ -82,6 +83,12 @@ function SectionBody({ venture, section }: { venture: Venture; section: string }
     return (
       <>
         <p className="card mb-8 p-4 text-muted"><span className="eyebrow mr-2">Planned</span>{department.planned}. For now, run this department with its tasks and documents.</p>
+        {section === 'sales' && (
+          <Records title="Clients" collection="clients" defaults={{ ventureId }} items={data.clients.filter((c) => c.ventureId === ventureId)} empty="Record the clients Commission engagements refer to. Avoid confidential or personal details." render={(c) => c.name} />
+        )}
+        {section === 'marketing' && (
+          <Records title="Campaigns" collection="campaigns" defaults={{ ventureId }} items={data.campaigns.filter((c) => c.ventureId === ventureId)} empty="Name campaigns here so assets and clearance checklists can refer to them." render={(c) => (<><span className="block">{c.name}</span><span className="text-xs text-muted">{formatDay(c.date)}</span></>)} />
+        )}
         <Section title="Tasks"><TaskBrowser ventureId={ventureId} departmentId={section} /></Section>
         <Section title="Documents" actions={<Button onClick={() => openEditor({ collection: 'docs', defaults: { ventureId, departmentId: section } })}>Add document</Button>}>
           <DocList docs={data.docs.filter((d) => d.ventureId === ventureId && d.departmentId === section)} empty="No documents for this department yet." />

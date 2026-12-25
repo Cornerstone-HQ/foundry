@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
+import { AppPage } from './apps/AppPage'
+import { PortfolioApps, VentureApps } from './apps/Directory'
 import { EditorContext, StoreContext, useAppState, type EditorRequest } from './components/context'
 import { Editor } from './components/Editor'
 import { Layout } from './components/Layout'
 import type { Store } from './data/store'
 import { Headquarters } from './pages/Headquarters'
 import { Ideas } from './pages/Ideas'
+import { ProjectDetail } from './pages/ProjectDetail'
 import { NotFound } from './pages/NotFound'
 import { CalendarPage, DocumentsPage, FinancePage, ProjectsPage, StrategyPage, TasksPage } from './pages/Portfolio'
 import { Settings } from './pages/Settings'
@@ -40,6 +43,10 @@ function Shell() {
             <Route path="/documents" element={<DocumentsPage />} />
             <Route path="/finance" element={<FinancePage />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/apps" element={<PortfolioApps />} />
+            <Route path="/v/:ventureId/apps" element={<VentureApps />} />
+            <Route path="/v/:ventureId/apps/:appId/:tab?/:recordId?" element={<AppPage />} />
+            <Route path="/v/:ventureId/projects/:projectId" element={<ProjectDetail />} />
             <Route path="/v/:ventureId/:section?" element={<Workspace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

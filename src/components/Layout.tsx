@@ -1,9 +1,10 @@
 import {
-  CalendarDays, ChevronsLeft, ChevronsRight, Compass, FileText, FlaskConical, FolderKanban, Home, Landmark, Layers, Lightbulb,
+  CalendarDays, ChevronsLeft, ChevronsRight, Compass, FileText, FlaskConical, FolderKanban, Home, LayoutGrid, Landmark, Layers, Lightbulb,
   Megaphone, Menu, Package, Plus, Scale, Search, Settings, ShieldCheck, ListChecks, Users, Wallet, Workflow, Handshake, X, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom'
+import { APPS, isEnabled } from '../apps/registry'
 import { DEPARTMENTS } from '../data/blueprints'
 import { BackupReminder } from './BackupReminder'
 import { useAppState, useData, useEditor, type EditorRequest } from './context'
@@ -16,7 +17,7 @@ type Item = [to: string, label: string, icon: LucideIcon]
 const PORTFOLIO: Item[] = [
   ['/', 'Headquarters', Home], ['/ventures', 'Ventures & pipeline', Layers], ['/tasks', 'Tasks', ListChecks],
   ['/projects', 'Projects', FolderKanban], ['/calendar', 'Calendar', CalendarDays], ['/strategy', 'Strategy', Compass],
-  ['/ideas', 'Idea incubator', Lightbulb], ['/documents', 'Shared documents', FileText], ['/finance', 'Finance', Wallet],
+  ['/ideas', 'Idea incubator', Lightbulb], ['/apps', 'Applications', LayoutGrid], ['/documents', 'Shared documents', FileText], ['/finance', 'Finance', Wallet],
   ['/settings', 'Backup & data', Settings],
 ]
 
@@ -71,6 +72,8 @@ export function Layout({ children }: { children: ReactNode }) {
         [`/v/${venture.id}/projects`, 'Projects', FolderKanban], [`/v/${venture.id}/calendar`, 'Calendar', CalendarDays],
         [`/v/${venture.id}/documents`, 'Knowledge base', FileText],
         ...DEPARTMENTS.filter((d) => venture.departments.includes(d.id)).map((d): Item => [`/v/${venture.id}/${d.id}`, d.name, ICONS[d.id]]),
+        [`/v/${venture.id}/apps`, 'Applications', LayoutGrid],
+        ...APPS.filter((a) => isEnabled(data, venture.id, a.id)).map((a): Item => [`/v/${venture.id}/apps/${a.id}`, a.name, a.icon]),
       ]
     : PORTFOLIO
 
@@ -106,7 +109,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <NavLink
             key={to}
             to={to}
-            end={to === '/' || to === `/v/${venture?.id}`}
+            end={to === '/' || to === `/v/${venture?.id}` || to.endsWith('/apps')}
             title={label}
             aria-label={label}
             className={({ isActive }) =>

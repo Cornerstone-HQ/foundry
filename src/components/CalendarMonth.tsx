@@ -19,7 +19,7 @@ export function CalendarMonth({ ventureId, items }: { ventureId?: string; items?
   const move = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1))
 
   const entry = (d: Deadline) => (
-    <button key={d.id} type="button" onClick={() => openEditor({ collection: d.collection, id: d.id })} className="block w-full truncate border-l-2 border-brass bg-ivory px-1.5 py-0.5 text-left text-xs hover:bg-mist" title={`${d.title} · ${ventureName(data, d.ventureId)}`}>
+    <button key={`${d.id}${d.title}`} type="button" onClick={() => openEditor({ collection: d.collection, id: d.id })} className="block w-full truncate border-l-2 border-brass bg-ivory px-1.5 py-0.5 text-left text-xs hover:bg-mist" title={`${d.title} · ${ventureName(data, d.ventureId)}`}>
       {d.title}
     </button>
   )
@@ -48,7 +48,7 @@ export function CalendarMonth({ ventureId, items }: { ventureId?: string; items?
       {/* Narrow screens get an agenda, which stays readable. */}
       <ul className="rows sm:hidden">
         {inMonth.map((d) => (
-          <li key={d.id} className="py-2"><span className="text-xs text-muted">{formatDay(d.day)}</span>{entry(d)}</li>
+          <li key={`${d.id}${d.title}`} className="py-2"><span className="text-xs text-muted">{formatDay(d.day)}</span>{entry(d)}</li>
         ))}
       </ul>
       {!inMonth.length && <Empty>Nothing is dated this month. Tasks, projects, milestones and goals with a date appear here.</Empty>}

@@ -11,7 +11,7 @@ export function DeadlineList({ ventureId, limit = 6 }: { ventureId?: string; lim
   return (
     <ul className="rows">
       {items.slice(0, limit).map((d) => (
-        <li key={d.id}>
+        <li key={`${d.id}${d.title}`}>
           <button type="button" className="flex w-full gap-3 py-2 text-left hover:bg-mist/50" onClick={() => openEditor({ collection: d.collection, id: d.id })}>
             <span className={`w-24 shrink-0 text-xs ${d.day < today() ? 'font-medium text-red-800' : 'text-muted'}`}>{formatDay(d.day)}{d.day < today() && ' · overdue'}</span>
             <span className="min-w-0 flex-1 break-words">{d.title}</span>
