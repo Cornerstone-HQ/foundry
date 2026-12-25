@@ -1,12 +1,14 @@
 import { COLLECTIONS, emptySnapshot, normalize } from './schema'
 import type { Snapshot } from './types'
 
-export const BACKUP_VERSION = 1
+export const BACKUP_VERSION = 2
 
 export const createBackup = (data: Snapshot) =>
   JSON.stringify({ format: 'foundry-backup', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data }, null, 2)
 
 /** Validates a whole file before anything is written, so a bad file changes nothing. */
+export const backupVersion = (text: string): number => Number(JSON.parse(text).version)
+
 export function parseBackup(text: string): Snapshot {
   let file: { format?: unknown; version?: unknown; data?: Record<string, unknown> }
   try {

@@ -15,7 +15,8 @@ export interface StorageAdapter {
   commit(operations: Operation[]): Promise<void>
 }
 
-const DB_VERSION = 1
+// Version 2 added application stores. Upgrades only ever create stores; existing records are untouched.
+const DB_VERSION = 2
 
 export function indexedDbAdapter(dbName = 'foundry'): StorageAdapter {
   let opening: Promise<IDBDatabase> | undefined

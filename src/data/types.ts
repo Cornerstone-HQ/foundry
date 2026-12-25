@@ -1,3 +1,5 @@
+import type { AppCollections } from '../apps/types'
+
 export const STAGES = [
   ['idea', 'Idea'], ['research', 'Research'], ['validation', 'Validation'], ['development', 'Development'],
   ['beta', 'Beta'], ['launch', 'Launch'], ['growth', 'Growth'], ['established', 'Established'],
@@ -52,6 +54,8 @@ export interface Venture extends Base {
 export interface Task extends Base {
   ventureId: string; title: string; notes: string; status: Value<typeof TASK_STATUSES>; priority: Value<typeof PRIORITIES>
   dueDate: string; departmentId: string; projectId: string; milestoneId: string; parentId: string; tags: string[]
+  /** Set on reminders created from an application record ("collection:id"). */
+  appId: string; recordRef: string
 }
 export interface Project extends Base {
   ventureId: string; name: string; description: string; status: Value<typeof PROJECT_STATUSES>
@@ -87,7 +91,7 @@ export interface FinanceEntry extends Base {
 }
 export interface Activity extends Base { ventureId: string; action: string; summary: string }
 
-export interface Collections {
+export interface Collections extends AppCollections {
   ventures: Venture; tasks: Task; projects: Project; milestones: Milestone; folders: Folder; docs: Doc
   ideas: Idea; competitors: Competitor; goals: Goal; kpis: Kpi; decisions: Decision; product: ProductItem
   finance: FinanceEntry; activity: Activity

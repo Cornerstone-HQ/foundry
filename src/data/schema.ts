@@ -3,6 +3,7 @@ import {
   PRODUCT_TYPES, PROJECT_STATUSES, RECURRENCES, STAGES, TASK_STATUSES,
   type CollectionName, type Collections, type Snapshot,
 } from './types'
+import { APP_DEFAULTS, APP_ENUMS } from '../apps/schema'
 
 type Fields<K extends CollectionName> = Omit<Collections[K], 'id' | 'createdAt' | 'updatedAt'>
 
@@ -14,8 +15,9 @@ export const DEFAULTS: { [K in CollectionName]: Fields<K> } = {
   },
   tasks: {
     ventureId: '', title: '', notes: '', status: 'todo', priority: 'medium', dueDate: '', departmentId: '',
-    projectId: '', milestoneId: '', parentId: '', tags: [],
+    projectId: '', milestoneId: '', parentId: '', tags: [], appId: '', recordRef: '',
   },
+  ...APP_DEFAULTS,
   projects: { ventureId: '', name: '', description: '', status: 'planned', departmentId: '', dueDate: '', tags: [] },
   milestones: { ventureId: '', projectId: '', name: '', dueDate: '', done: false },
   folders: { ventureId: '', name: '', parentId: '' },
@@ -40,6 +42,7 @@ export const COLLECTIONS = Object.keys(DEFAULTS) as CollectionName[]
 
 const keys = (list: readonly (readonly [string, string])[]) => list.map(([key]) => key)
 const ENUMS: Partial<Record<CollectionName, Record<string, string[]>>> = {
+  ...APP_ENUMS,
   ventures: { stage: keys(STAGES) },
   tasks: { status: keys(TASK_STATUSES), priority: keys(PRIORITIES) },
   projects: { status: keys(PROJECT_STATUSES) },
@@ -70,6 +73,9 @@ export function normalize<K extends CollectionName>(name: K, input: unknown): Co
   for (const [key, fallback] of Object.entries(DEFAULTS[name])) {
     const value = raw[key]
     let ok = Array.isArray(fallback) ? Array.isArray(value) : typeof value === typeof fallback
+    // The only object fields are flat string maps (application preferences).
+    if (ok && typeof fallback === 'object' && !Array.isArray(fallback))
+      ok = value !== null && !Array.isArray(value) && Object.values(value as object).every((item) => typeof item === 'string')
     if (ok && Array.isArray(value)) ok = value.every((item) => typeof item === 'string')
     if (ok && typeof value === 'number') ok = Number.isFinite(value)
     const allowed = ENUMS[name]?.[key]
@@ -81,5 +87,6 @@ export function normalize<K extends CollectionName>(name: K, input: unknown): Co
     if (!isImageData(out.cover as string)) out.cover = ''
     if (!/^#[0-9a-f]{6}$/i.test(out.accent as string)) out.accent = DEFAULTS.ventures.accent
   }
+  if (name === 'assets' && !isImageData(out.thumbnail as string)) out.thumbnail = ''
   return out as unknown as Collections[K]
 }

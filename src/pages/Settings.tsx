@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import { parseBackup } from '../data/backup'
+import { backupVersion, parseBackup } from '../data/backup'
 import { INTERVALS, setPrefs } from '../data/reminder'
 import type { Snapshot } from '../data/types'
 import { useData, useStore } from '../components/context'
@@ -10,7 +10,7 @@ export function Settings() {
   const data = useData()
   const store = useStore()
   const prefs = useBackupPrefs()
-  const [pending, setPending] = useState<{ name: string; data: Snapshot }>()
+  const [pending, setPending] = useState<{ name: string; data: Snapshot; version: number }>()
   const [message, setMessage] = useState('')
   const [failed, setFailed] = useState(false)
 
@@ -22,7 +22,8 @@ export function Settings() {
     if (!file) return
     setPending(undefined)
     try {
-      setPending({ name: file.name, data: parseBackup(await file.text()) })
+      const text = await file.text()
+      setPending({ name: file.name, data: parseBackup(text), version: backupVersion(text) })
       report('')
     } catch (reason) {
       report(reason instanceof Error ? reason.message : 'Could not read the file.', true)
@@ -69,6 +70,7 @@ export function Settings() {
               <strong className="font-medium">{pending.name}</strong> contains {pending.data.ventures.length} ventures, {pending.data.tasks.length} tasks, {pending.data.docs.length} documents and {pending.data.ideas.length} ideas.
             </p>
             <p className="mt-1 text-muted">Merge adds the file to your workspace and overwrites records that have the same ID. Replace removes everything currently here first.</p>
+            {pending.version < 2 && <p className="mt-1 text-red-800">This file was made before applications existed. Replacing would remove any Clearance, Commission, client and campaign records here. Merge keeps them.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <Button variant="primary" onClick={() => void apply('merge')}>Merge into workspace</Button>
               <ConfirmButton label="Replace workspace" confirmLabel="Confirm: erase and replace" onConfirm={() => void apply('replace')} />

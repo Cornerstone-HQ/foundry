@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { appInitialValues, deriveValues } from '../apps/fields'
 import { BLUEPRINTS } from '../data/blueprints'
 import { isWebUrl } from '../data/schema'
 import type { CollectionName, Collections } from '../data/types'
@@ -7,12 +8,16 @@ import { fieldsFor, initialValues, NOUNS, validate, type Field, type Values } fr
 import { readImage } from './images'
 import { Button, ConfirmButton, Modal } from './ui'
 
+const CASCADES = new Set(['engagements', 'estimates', 'clearances'])
+
 export function Editor({ request, onClose }: { request: EditorRequest; onClose: () => void }) {
   const data = useData()
   const store = useStore()
   const { collection, id, ideaId } = request
   const existing = id ? (data[collection] as { id: string }[]).find((r) => r.id === id) : undefined
-  const [values, setValues] = useState<Values>(() => ({ ...initialValues(collection), ...request.defaults, ...existing }))
+  const [values, setValues] = useState<Values>(() => ({
+    ...initialValues(collection), ...appInitialValues(collection, String(request.defaults?.ventureId ?? ''), data), ...request.defaults, ...existing,
+  }))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const fields = fieldsFor(collection, values, data, !id)
@@ -24,9 +29,9 @@ export function Editor({ request, onClose }: { request: EditorRequest; onClose: 
     setValues((previous) => {
       const next = { ...previous, [key]: value }
       // Projects, folders and the like belong to one venture, so moving a record drops them.
-      if (key === 'ventureId') Object.assign(next, { projectId: '', milestoneId: '', parentId: '', folderId: '', linked: [] })
+      if (key === 'ventureId') Object.assign(next, { projectId: '', milestoneId: '', parentId: '', folderId: '', linked: [], appId: '', recordRef: '' })
       if (key === 'blueprint') next.departments = BLUEPRINTS.find((b) => b.id === value)?.departments ?? []
-      return next
+      return deriveValues(collection, key, next, data)
     })
 
   async function submit(event: FormEvent) {
@@ -64,7 +69,7 @@ export function Editor({ request, onClose }: { request: EditorRequest; onClose: 
           {id && collection !== 'ventures' && (
             <ConfirmButton
               label="Delete"
-              confirmLabel={collection === 'tasks' && data.tasks.some((t) => t.parentId === id) ? 'Delete task and subtasks' : 'Confirm delete'}
+              confirmLabel={collection === 'tasks' && data.tasks.some((t) => t.parentId === id) ? 'Delete task and subtasks' : CASCADES.has(collection) ? `Delete ${noun} and its entries` : 'Confirm delete'}
               onConfirm={() => void store.remove(collection, id).then(onClose)}
             />
           )}
@@ -92,6 +97,7 @@ function FieldInput({ field, value, onChange, onError }: { field: Field; value: 
       <fieldset>
         <legend className="eyebrow mb-2">{label}</legend>
         <div className="grid max-h-48 grid-cols-1 gap-1.5 overflow-y-auto sm:grid-cols-2">
+          {!options.length && <span className="text-muted">None recorded yet</span>}
           {options.map(([key, name]) => (
             <label key={key} className="flex items-start gap-2">
               <input

@@ -1,3 +1,5 @@
+import { REFS } from '../apps/refs'
+import { appById, installationId } from '../apps/registry'
 import { BLUEPRINTS } from './blueprints'
 import { COLLECTIONS, DEFAULTS, emptySnapshot, normalize } from './schema'
 import type { Operation, StorageAdapter } from './storage'
@@ -9,7 +11,9 @@ const ACTIVITY_LIMIT = 200
 const LABELS: Partial<Record<CollectionName, string>> = {
   ventures: 'venture', tasks: 'task', projects: 'project', milestones: 'milestone', folders: 'folder', docs: 'document',
   ideas: 'idea', competitors: 'competitor', goals: 'goal', kpis: 'KPI', decisions: 'decision', product: 'product item',
-  finance: 'finance entry',
+  finance: 'finance entry', clients: 'client', campaigns: 'campaign', assets: 'asset', licenses: 'license', permissions: 'permission',
+  clearances: 'clearance checklist', clearanceItems: 'checklist item', services: 'service', estimates: 'estimate', estimateLines: 'estimate line',
+  engagements: 'engagement', changeOrders: 'change order', timeEntries: 'time entry', costs: 'cost', payments: 'payment',
 }
 
 export const titleOf = (record: object): string => {
@@ -92,8 +96,20 @@ export function createStore(adapter: StorageAdapter, onCommit: () => void = () =
   /** Keeps one venture's records from pointing at another's after a project, milestone or task moves. */
   function unlinkMoved(data: Snapshot, name: CollectionName, id: string, ventureId: string): Operation[] {
     const put = <T extends { id: string }>(collection: CollectionName, record: T): Operation => ({ type: 'put', collection, record })
+    const apps: Operation[] = []
+    const stranded = REFS.filter(([, , to]) => to === name).flatMap(([from, field]) =>
+      (data[from] as unknown as Record<string, unknown>[])
+        .filter((r) => r.ventureId !== ventureId && [r[field]].flat().includes(id))
+        .map((r) => {
+          const next: Record<string, unknown> = { ...r, [field]: Array.isArray(r[field]) ? (r[field] as string[]).filter((v) => v !== id) : '' }
+          if (name === 'finance' && 'amount' in next) next.amount = data.finance.find((f) => f.id === id)?.amount ?? next.amount
+          return put(from, next as { id: string })
+        }),
+    )
+    apps.push(...stranded)
     if (name === 'projects')
       return [
+        ...apps,
         ...data.tasks.filter((t) => t.projectId === id).map((t) => put('tasks', { ...t, projectId: '' })),
         ...data.milestones.filter((m) => m.projectId === id).map((m) => put('milestones', { ...m, projectId: '' })),
       ]
@@ -103,7 +119,82 @@ export function createStore(adapter: StorageAdapter, onCommit: () => void = () =
       return data.tasks
         .filter((t) => t.parentId === id)
         .flatMap((t) => [put('tasks', { ...t, ventureId, projectId: '', milestoneId: '' }), ...unlinkMoved(data, 'tasks', t.id, ventureId)])
-    return []
+        .concat(apps)
+    return apps
+  }
+
+  /** Clears, or removes, application records that point at deleted records. */
+  function repair(data: Snapshot, gone: [CollectionName, string][], ops: Operation[]) {
+    const touched = new Map<string, Operation>()
+    const removed = new Set(gone.map(([name, id]) => `${name}:${id}`))
+    for (let i = 0; i < gone.length; i++) {
+      const [to, id] = gone[i]
+      for (const [from, field, target, cascade] of REFS) {
+        if (target !== to) continue
+        for (const original of data[from] as unknown as Record<string, unknown>[]) {
+          const key = `${from}:${original.id}`
+          if (removed.has(key)) continue
+          const record = ((touched.get(key) as { record?: Record<string, unknown> })?.record ?? original) as Record<string, unknown>
+          const value = record[field]
+          if (value !== id && !(Array.isArray(value) && value.includes(id))) continue
+          if (cascade) {
+            removed.add(key)
+            touched.set(key, { type: 'delete', collection: from, id: String(original.id) })
+            gone.push([from, String(original.id)])
+            continue
+          }
+          const next = { ...record, [field]: Array.isArray(value) ? value.filter((v) => v !== id) : '' } as Record<string, unknown>
+          // Keep the figure when its finance entry goes away.
+          if (target === 'finance' && 'amount' in next) next.amount = data.finance.find((f) => f.id === id)?.amount ?? next.amount
+          touched.set(key, { type: 'put', collection: from, record: next as { id: string } })
+        }
+      }
+    }
+    ops.push(...touched.values())
+  }
+
+  function setApp(ventureId: string, appId: string, enabled: boolean) {
+    return write((data) => {
+      const app = appById(appId)
+      const venture = data.ventures.find((v) => v.id === ventureId)
+      if (!app || !venture) throw new Error('That application or venture does not exist.')
+      const id = installationId(ventureId, appId)
+      const current = data.installations.find((i) => i.id === id)
+      const now = new Date().toISOString()
+      const record = build('installations', {
+        ...current, id, ventureId, appId, enabled, createdAt: current?.createdAt ?? now, installedAt: current?.installedAt || now,
+        preferences: current?.preferences ?? Object.fromEntries(app.preferences.map((p) => [p.key, p.fallback])),
+      })
+      const ops: Operation[] = [
+        { type: 'put', collection: 'installations', record },
+        ...log(data, ventureId, enabled ? 'enabled' : 'disabled', `${enabled ? 'Enabled' : 'Disabled'} ${app.name}`),
+      ]
+      return { ops, result: record }
+    })
+  }
+
+  /** Creates the matching finance entry once and links it, so the amount is never entered twice. */
+  function recordInFinance(collection: 'licenses' | 'costs' | 'payments', id: string) {
+    return write((data) => {
+      const record = (data[collection] as unknown as Record<string, unknown>[]).find((r) => r.id === id)
+      if (!record) throw new Error('That record no longer exists.')
+      if (record.financeId) throw new Error('This is already linked to a finance entry.')
+      const amount = Number(collection === 'licenses' ? record.cost : record.amount)
+      if (!(amount > 0)) throw new Error('Enter an amount first.')
+      const date = String((collection === 'licenses' ? record.effective : collection === 'costs' ? record.date : record.receivedDate) || '')
+      const entry = build('finance', {
+        ventureId: String(record.ventureId), kind: collection === 'payments' ? 'revenue' : 'expense', amount, date,
+        description: titleOf(record), category: collection === 'licenses' ? 'Licensing' : 'Client work',
+      })
+      return {
+        result: entry,
+        ops: [
+          { type: 'put', collection: 'finance', record: entry },
+          { type: 'put', collection, record: { ...record, financeId: entry.id, updatedAt: entry.createdAt } as unknown as { id: string } },
+          ...log(data, String(record.ventureId), 'created', `Added finance entry “${titleOf(record)}”`),
+        ] as Operation[],
+      }
+    })
   }
 
   function create<K extends CollectionName>(name: K, values: Partial<Collections[K]>) {
@@ -167,6 +258,7 @@ export function createStore(adapter: StorageAdapter, onCommit: () => void = () =
       // Links are stored as "collection:id".
       const linksHere = (link: string) => link.endsWith(`:${id}`)
       patch('docs', (d) => d.id !== id && d.linked.some(linksHere), (d) => ({ linked: d.linked.filter((x) => !linksHere(x)) }))
+      repair(data, ops.flatMap((op): [CollectionName, string][] => (op.type === 'delete' ? [[op.collection, op.id]] : [])), ops)
       ops.push(...log(data, ventureOf(name, record), 'deleted', `Deleted ${LABELS[name]} “${titleOf(record)}”`))
       return { ops, result: undefined }
     })
@@ -227,7 +319,7 @@ export function createStore(adapter: StorageAdapter, onCommit: () => void = () =
       listeners.add(listener)
       return () => void listeners.delete(listener)
     },
-    reload, create, update, remove, convertIdea, importData,
+    reload, create, update, remove, convertIdea, importData, setApp, recordInFinance,
   }
 }
 

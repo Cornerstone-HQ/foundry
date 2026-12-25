@@ -1,3 +1,4 @@
+import { appFields } from '../apps/fields'
 import { BLUEPRINTS, DEPARTMENTS } from '../data/blueprints'
 import { isWebUrl } from '../data/schema'
 import {
@@ -24,7 +25,10 @@ export interface Field {
 export const NOUNS: Record<EditorRequest['collection'], string> = {
   ventures: 'venture', tasks: 'task', projects: 'project', milestones: 'milestone', folders: 'folder', docs: 'document',
   ideas: 'idea', competitors: 'competitor', goals: 'goal', kpis: 'KPI', decisions: 'decision', product: 'product item',
-  finance: 'finance entry',
+  finance: 'finance entry', installations: 'application setting', clients: 'client', campaigns: 'campaign', assets: 'asset',
+  licenses: 'license', permissions: 'permission', clearances: 'checklist', clearanceItems: 'checklist item', services: 'service',
+  estimates: 'estimate', estimateLines: 'line item', engagements: 'engagement', changeOrders: 'change order', timeEntries: 'time entry',
+  costs: 'direct cost', payments: 'payment',
 }
 
 export const initialValues = (collection: EditorRequest['collection']): Values =>
@@ -47,6 +51,8 @@ export function fieldsFor(collection: EditorRequest['collection'], values: Value
   const date = (key: string, label: string): Field => ({ key, label, type: 'date', half: true })
 
   switch (collection) {
+    default:
+      return collection === 'installations' ? [] : appFields(collection, values, data)
     case 'ventures':
       return [
         { key: 'name', label: 'Name', required: true },
@@ -132,6 +138,7 @@ export function fieldsFor(collection: EditorRequest['collection'], values: Value
 export function validate(fields: Field[], values: Values) {
   for (const field of fields) {
     const value = values[field.key]
+    if (field.type === 'number' && Number(value ?? 0) < 0) return `${field.label} cannot be negative.`
     if (field.required && field.type !== 'number' && !String(value ?? '').trim()) return `${field.label} is required.`
     if (field.type === 'number' && field.required && !(typeof value === 'number' && value > 0)) return `${field.label} must be greater than zero.`
     if (field.type === 'url' && value && !isWebUrl(String(value))) return `${field.label} must start with http:// or https://`
