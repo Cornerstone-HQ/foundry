@@ -15,6 +15,10 @@ Departments: Executive & Strategy; Product & Development; Research & Intelligenc
 
 Blueprints set starting departments and templates. MVP: general and software / digital product. Later: creative services, professional services, e-commerce, real estate.
 
+## Applications
+
+Departments are how a business is organized; applications are specialized capabilities that extend them and share core records. Each venture enables its own. Disabling never deletes. Clearance documents rights and permissions and never declares anything legally cleared. Commission shows project contribution, clearly separating quoted, agreed, invoiced and received, and estimates from records. No billing or subscriptions.
+
 ## Constraints
 
 - Local-first, static, deployable to GitHub Pages; no pretence of accounts or cloud.

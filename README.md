@@ -16,6 +16,9 @@ Live app: https://cornerstone-hq.github.io/foundry/
 - Strategy profile, goals, KPIs and decision history
 - Product roadmap and records, competitor profiles and comparison, idea incubator with conversion to a venture
 - Manual revenue and expense entries, and an exit-readiness checklist
+- Applications you turn on per venture:
+  - **Clearance:** assets, licenses, releases, project checklists, expirations and reminders
+  - **Commission:** services, estimates, engagements, change orders, time, costs, payments and profitability
 - JSON backup export and import, with a reminder when changes have not been backed up
 
 Marketing, Sales, Operations, Legal and People have tasks and documents now; their dedicated records are planned.
@@ -32,6 +35,7 @@ npm run dev
 - [Product requirements](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data model](docs/DATA_MODEL.md)
+- [Applications](docs/APPLICATIONS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Setup](docs/SETUP.md)
 - [Deployment](docs/DEPLOYMENT.md)

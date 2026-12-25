@@ -18,12 +18,14 @@ Types live in `src/data/types.ts`. Every record has `id`, `createdAt` and `updat
 | finance | Revenue or expense; one-time, monthly or annual; USD | venture |
 | activity | Last 200 changes | venture |
 
+Application records (installations, clients, campaigns, Clearance and Commission) are defined in `src/apps/types.ts`; their relationships are listed in `src/apps/refs.ts`. See [Applications](APPLICATIONS.md).
+
 Deleting a record clears references to it: subtasks are deleted with their parent; documents and subfolders move up a level.
 
 ## Backup format
 
 ```json
-{ "format": "foundry-backup", "version": 1, "exportedAt": "…", "data": { "ventures": [], "tasks": [] } }
+{ "format": "foundry-backup", "version": 2, "exportedAt": "…", "data": { "ventures": [], "tasks": [] } }
 ```
 
 Missing collections and fields receive defaults. Files from a newer version are refused.

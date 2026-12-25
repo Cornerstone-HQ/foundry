@@ -308,7 +308,7 @@ function Comparison({ figures }: { figures: Economics }) {
           <tbody className="divide-y divide-mist">{rows.map(([label, a, b]) => <tr key={label}><th className="px-3 py-2 font-normal">{label}</th><td className="px-3 py-2 text-right tabular-nums">{a}</td><td className="px-3 py-2 text-right tabular-nums">{b}</td></tr>)}</tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-muted">{!figures.hasActuals && 'No time or costs are recorded yet, so “to date” shows no costs. '}{FORMULAS}</p>
+      <p className="mt-2 text-xs text-muted">{!figures.hasActuals && 'No time or costs are recorded yet, so “to date” shows no costs. '}Recorded figures compare the whole agreed value with costs so far, so they are partial until the work is finished. {FORMULAS}</p>
     </>
   )
 }
