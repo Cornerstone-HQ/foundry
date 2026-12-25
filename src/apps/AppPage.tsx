@@ -3,9 +3,10 @@ import { useData, useStore } from '../components/context'
 import { Button, Empty, PageHeader } from '../components/ui'
 import { NotFound } from '../pages/NotFound'
 import { Clearance } from './Clearance'
+import { Commission } from './Commission'
 import { appById, isEnabled } from './registry'
 
-const VIEWS: Record<string, typeof Clearance> = { clearance: Clearance }
+const VIEWS: Record<string, typeof Clearance> = { clearance: Clearance, commission: Commission }
 
 export function AppPage() {
   const { ventureId = '', appId = '', tab = 'overview', recordId } = useParams()

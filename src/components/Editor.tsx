@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { appInitialValues, deriveValues } from '../apps/fields'
 import { BLUEPRINTS } from '../data/blueprints'
-import { isWebUrl } from '../data/schema'
+import { DEFAULTS, isWebUrl } from '../data/schema'
 import type { CollectionName, Collections } from '../data/types'
 import { useData, useStore, type EditorRequest } from './context'
 import { fieldsFor, initialValues, NOUNS, validate, type Field, type Values } from './fields'
@@ -16,7 +16,8 @@ export function Editor({ request, onClose }: { request: EditorRequest; onClose: 
   const { collection, id, ideaId } = request
   const existing = id ? (data[collection] as { id: string }[]).find((r) => r.id === id) : undefined
   const [values, setValues] = useState<Values>(() => ({
-    ...initialValues(collection), ...appInitialValues(collection, String(request.defaults?.ventureId ?? ''), data), ...request.defaults, ...existing,
+    // A new form starts from the record's defaults, so what it shows is what gets saved.
+    ...(id ? {} : DEFAULTS[collection]), ...initialValues(collection), ...appInitialValues(collection, String(request.defaults?.ventureId ?? ''), data), ...request.defaults, ...existing,
   }))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
